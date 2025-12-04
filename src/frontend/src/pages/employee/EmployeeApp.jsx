@@ -4,6 +4,8 @@ import LeaveRequestPage from "./LeaveRequestPage";
 import OTRequestPage from "./OTRequestPage";
 import ResignationRequestPage from "./ResignationRequestPage";
 import RequestStatusPage from "./RequestStatusPage";
+import EmployeeProfilePage from "./EmployeeProfilePage";
+import ProfileUpdateRequestPage from "./ProfileUpdateRequestPage";
 
 import "../../index.css";
 
@@ -11,6 +13,7 @@ function HeaderTabs() {
   const { pathname } = useLocation();
   const onCreate =
     pathname === "/employee" || pathname.startsWith("/employee/create");
+  const isProfile = pathname.startsWith("/employee/profile");
 
   return (
     <header className="emp-header shadow-soft fade-in-down">
@@ -24,6 +27,12 @@ function HeaderTabs() {
         </div>
         <nav className="tabs" aria-label="Main navigation">
           <NavLink
+            to="/employee/profile"
+            className={`tab ${isProfile ? "active" : ""}`}
+          >
+            Profile
+          </NavLink>
+          <NavLink
             to="/employee/create"
             className={`tab ${onCreate ? "active" : ""}`}
           >
@@ -31,7 +40,7 @@ function HeaderTabs() {
           </NavLink>
           <NavLink
             to="/employee/status"
-            className={`tab ${!onCreate ? "active" : ""}`}
+            className={`tab ${!onCreate && !isProfile ? "active" : ""}`}
           >
             View request status
           </NavLink>
@@ -50,9 +59,25 @@ function HeaderTabs() {
 
 function CreateGrid() {
   const tiles = [
-    { to: "leave", title: "Leave request", desc: "Xin nghỉ phép", icon: "🏖️" },
+    {
+      to: "leave",
+      title: "Leave request",
+      desc: "Xin nghỉ phép",
+      icon: "🏖️",
+    },
     { to: "ot", title: "Overtime", desc: "Đăng ký OT", icon: "⏱️" },
-    { to: "resignation", title: "Resignation", desc: "Nghỉ việc", icon: "📤" },
+    {
+      to: "resignation",
+      title: "Resignation",
+      desc: "Nghỉ việc",
+      icon: "📤",
+    },
+    {
+      to: "profile",
+      title: "Personal profile",
+      desc: "Xem & gửi yêu cầu cập nhật hồ sơ",
+      icon: "👤",
+    },
   ];
 
   return (
@@ -83,13 +108,22 @@ export default function EmployeeApp() {
   return (
     <div className="app">
       <HeaderTabs />
-      <main className="container" style={{ marginTop: 24, marginBottom: 32 }}>
+
+      <main
+        className="container"
+        style={{ marginTop: 24, marginBottom: 32, display: "flex", flexDirection: "column", gap: 24 }}
+      >
         <Routes>
           <Route path="/" element={<CreateGrid />} />
           <Route path="/create" element={<CreateGrid />} />
           <Route path="/create/leave" element={<LeaveRequestPage />} />
           <Route path="/create/ot" element={<OTRequestPage />} />
           <Route path="/create/resignation" element={<ResignationRequestPage />} />
+
+          {/* NEW: Personal profile & update request */}
+          <Route path="/profile" element={<EmployeeProfilePage />} />
+          <Route path="/profile/update" element={<ProfileUpdateRequestPage />} />
+
           <Route path="/status" element={<RequestStatusPage />} />
           <Route path="*" element={<Navigate to="/employee" replace />} />
         </Routes>
